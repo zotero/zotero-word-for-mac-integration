@@ -515,6 +515,9 @@ Private Function ZoteroInsertText() As String
         Dim fontName As String
         Dim fontNameOther As String
         Dim i As Long
+        Dim typingReplacesSelection As Boolean
+        Dim errNumber As Long
+        Dim errDescription As String
         ' If the last field was inserted into a note and deleting it deleted the note, the cursor is
         ' back in the main text and the text goes into a new note there
         Set target = sPane.Selection.Range
@@ -537,7 +540,17 @@ Private Function ZoteroInsertText() As String
         On Error GoTo 0
         Set pasteRange = target.Duplicate
         pasteRange.SetRange target.Start, target.Start + 1
+        ' If ReplaceSelection is false, pasted text gets prepended instead of replaced
+        ' ("Typing replaces selected text" in preferences)
+        typingReplacesSelection = Options.ReplaceSelection
+        Options.ReplaceSelection = True
+        On Error Resume Next
         pasteRange.Paste
+        errNumber = Err.Number
+        errDescription = Err.Description
+        Options.ReplaceSelection = typingReplacesSelection
+        On Error GoTo 0
+        If errNumber <> 0 Then Err.Raise errNumber, , errDescription
 
         Set inserted = sDoc.Bookmarks(TEMP_BOOKMARK).Range
         On Error Resume Next
@@ -1422,6 +1435,7 @@ Private Sub SetRichText(f As Field, isBibliography As Boolean, source As Range)
         Dim fontNameOther As String
         Dim fontColorIndex As Long
         Dim adjustWordSpacing As Boolean
+        Dim typingReplacesSelection As Boolean
         Dim resultRange As Range
 
         On Error Resume Next
@@ -1432,8 +1446,13 @@ Private Sub SetRichText(f As Field, isBibliography As Boolean, source As Range)
                 fontNameOther = .NameOther
                 fontColorIndex = .ColorIndex
         End With
+        ' Smart spacing adds spaces around pasted text.
+        ' If ReplaceSelection is false, pasted text gets prepended instead of replaced
+        ' ("Typing replaces selected text" in preferences)
         adjustWordSpacing = Options.PasteAdjustWordSpacing
+        typingReplacesSelection = Options.ReplaceSelection
         Options.PasteAdjustWordSpacing = False
+        Options.ReplaceSelection = True
         On Error GoTo restore
 
         Set resultRange = f.Result
@@ -1445,6 +1464,7 @@ Private Sub SetRichText(f As Field, isBibliography As Boolean, source As Range)
 
         On Error Resume Next
         Options.PasteAdjustWordSpacing = adjustWordSpacing
+        Options.ReplaceSelection = typingReplacesSelection
         If isBibliography Then f.Result.Style = wdStyleBibliography
         With f.Result.Font
                 .Size = fontSize
@@ -1459,6 +1479,7 @@ restore:
         errDescription = Err.Description
         On Error Resume Next
         Options.PasteAdjustWordSpacing = adjustWordSpacing
+        Options.ReplaceSelection = typingReplacesSelection
         On Error GoTo 0
         Err.Raise errNumber, , errDescription
 End Sub
@@ -1468,6 +1489,7 @@ End Sub
 Private Sub PasteSegments(tempDoc As Document, richCount As Long, segmentStarts() As Long, _
                 segmentEnds() As Long)
         Dim adjustWordSpacing As Boolean
+        Dim typingReplacesSelection As Boolean
         Dim pastedText As String
         Dim marker As String
         Dim markerPos As Long
@@ -1476,12 +1498,15 @@ Private Sub PasteSegments(tempDoc As Document, richCount As Long, segmentStarts(
         Dim errDescription As String
 
         adjustWordSpacing = Options.PasteAdjustWordSpacing
+        typingReplacesSelection = Options.ReplaceSelection
         Options.PasteAdjustWordSpacing = False
+        Options.ReplaceSelection = True
         On Error Resume Next
         tempDoc.Content.Paste
         errNumber = Err.Number
         errDescription = Err.Description
         Options.PasteAdjustWordSpacing = adjustWordSpacing
+        Options.ReplaceSelection = typingReplacesSelection
         On Error GoTo 0
         If errNumber <> 0 Then Err.Raise errNumber, , errDescription
 

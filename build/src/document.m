@@ -1793,12 +1793,22 @@ statusCode insertFieldRaw(document_t *doc, const char fieldType[],
 }
 
 // Word has "smart paste" settings that add spacing to pastes we perform
-// so we have to temporarily disable these
+// so we have to temporarily disable these.
+// If replaceSelection is false, pasted text gets prepended instead of replaced
+// ("Typing replaces selected text" in preferences).
 statusCode pasteStupid(document_t *doc, WordTextRange *range) {
-	bool setting = [[doc->sbApp settings] pasteAdjustWordSpacing];
-	[[doc->sbApp settings] setPasteAdjustWordSpacing:NO];
-	[range pasteObject];
-	[[doc->sbApp settings] setPasteAdjustWordSpacing:setting];
+	WordWordOptions *settings = [doc->sbApp settings];
+	BOOL adjustWordSpacing = [settings pasteAdjustWordSpacing];
+	BOOL replaceSelection = [settings replaceSelection];
+	[settings setPasteAdjustWordSpacing:NO];
+	[settings setReplaceSelection:YES];
+	@try {
+		[range pasteObject];
+	}
+	@finally {
+		[settings setPasteAdjustWordSpacing:adjustWordSpacing];
+		[settings setReplaceSelection:replaceSelection];
+	}
 	return STATUS_OK;
 }
 
