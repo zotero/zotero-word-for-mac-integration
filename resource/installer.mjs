@@ -61,8 +61,20 @@ var Plugin = new (function() {
 			// On macOS 27 (Golden Gate) and later, access to another app's group container is
 			// denied by default, but a folder grant from a previous install persists, so check
 			// whether the startup folder was already granted and skip all prompting if so
-			const hasStartupFolderAccess = isGoldenGateOrLater && await this.checkStartupFolderAccess();
-			if (!zpi.force && isSequoiaOrLater && !hasStartupFolderAccess) {
+			if (isGoldenGateOrLater && await this.checkStartupFolderAccess()) {
+				try {
+					await installer.run();
+					zoteroPluginInstaller.success();
+					return;
+				}
+				catch (e) {
+					// A grant can seemingly stop working without the folder being recreated, so
+					// request access again
+					zoteroPluginInstaller.debug(`Installation with recorded Word startup folder grant failed -- requesting access again (${e})`);
+					zpi.prefBranch.clearUserPref('startupFolderGrantCreationTime');
+				}
+			}
+			if (!zpi.force && isSequoiaOrLater) {
 				if (userDoesNotWantToBeAskedAgain) return;
 				const shouldProceed = await this.displayPermissionWarningBanner(isGoldenGateOrLater);
 				if (!shouldProceed) return;
@@ -71,7 +83,7 @@ var Plugin = new (function() {
 				// deny access to required file location
 				zpi.failSilently = false;
 			}
-			if (isGoldenGateOrLater && !hasStartupFolderAccess) {
+			if (isGoldenGateOrLater) {
 				// Word creates its startup folder when it launches, and Zotero can't create it in
 				// Word's container
 				if (!(await IOUtils.exists(this.getWordStartupFolder()))) {
