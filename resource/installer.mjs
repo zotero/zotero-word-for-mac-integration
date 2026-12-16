@@ -52,7 +52,17 @@ var Plugin = new (function() {
 			const { Installer } = ChromeUtils.importESModule('chrome://zotero-macword-integration/content/zoteroMacWordIntegration.mjs');
 			const installer = new Installer();
 			const isWordInstalled = await installer.isWordInstalled();
-			if (!isWordInstalled) return;
+			if (!isWordInstalled) {
+				zoteroPluginInstaller.debug('Word is not installed');
+				// Automatic installs skip silently, but a manual install from the Cite pane
+				// should explain why nothing happened
+				if (zpi.force) {
+					Services.prompt.alert(null, this.EXTENSION_STRING,
+						"Word does not appear to be installed on this computer. "
+						+ "Please install Microsoft Word and try again.");
+				}
+				return;
+			}
 			const macOSVersion = (await Zotero.getOSVersion()).split(' ')[1];
 			const dontAskAgainVersion = zpi.prefBranch.getCharPref('installationWarning.dontAskAgainVersion');
 			const isSequoiaOrLater = macOSVersion.split('.')[0] >= 15;
