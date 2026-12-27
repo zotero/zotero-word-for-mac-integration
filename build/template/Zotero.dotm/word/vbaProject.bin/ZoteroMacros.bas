@@ -1434,7 +1434,7 @@ Private Sub SetRichText(f As Field, isBibliography As Boolean, source As Range)
         Dim fontName As String
         Dim fontNameOther As String
         Dim fontColorIndex As Long
-        Dim adjustWordSpacing As Boolean
+        Dim smartCutPaste As Boolean
         Dim typingReplacesSelection As Boolean
         Dim resultRange As Range
 
@@ -1446,12 +1446,12 @@ Private Sub SetRichText(f As Field, isBibliography As Boolean, source As Range)
                 fontNameOther = .NameOther
                 fontColorIndex = .ColorIndex
         End With
-        ' Smart spacing adds spaces around pasted text.
+        ' Smart cut and paste adds spaces next to punctuation around pasted text.
         ' If ReplaceSelection is false, pasted text gets prepended instead of replaced
         ' ("Typing replaces selected text" in preferences)
-        adjustWordSpacing = Options.PasteAdjustWordSpacing
+        smartCutPaste = Options.PasteSmartCutPaste
         typingReplacesSelection = Options.ReplaceSelection
-        Options.PasteAdjustWordSpacing = False
+        Options.PasteSmartCutPaste = False
         Options.ReplaceSelection = True
         On Error GoTo restore
 
@@ -1463,7 +1463,7 @@ Private Sub SetRichText(f As Field, isBibliography As Boolean, source As Range)
         End If
 
         On Error Resume Next
-        Options.PasteAdjustWordSpacing = adjustWordSpacing
+        Options.PasteSmartCutPaste = smartCutPaste
         Options.ReplaceSelection = typingReplacesSelection
         If isBibliography Then f.Result.Style = wdStyleBibliography
         With f.Result.Font
@@ -1478,7 +1478,7 @@ restore:
         errNumber = Err.Number
         errDescription = Err.Description
         On Error Resume Next
-        Options.PasteAdjustWordSpacing = adjustWordSpacing
+        Options.PasteSmartCutPaste = smartCutPaste
         Options.ReplaceSelection = typingReplacesSelection
         On Error GoTo 0
         Err.Raise errNumber, , errDescription
