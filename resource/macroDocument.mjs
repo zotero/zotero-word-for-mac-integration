@@ -109,11 +109,15 @@ export class MacroDocument {
 	 *
 	 * @param {Object} env See the constructor
 	 * @param {document_t.ptr} cDoc
+	 * @param {Boolean} [readOnly] The document won't be changed, so the session doesn't have to
+	 *   turn off change tracking or hide tracked changes, which is slow in long documents.
+	 *   Templates that don't support this ignore it.
 	 * @return {MacroDocument|null}
 	 */
-	static open(env, cDoc) {
+	static open(env, cDoc, readOnly = false) {
 		let doc = new MacroDocument(env, cDoc);
-		let reader = doc._call('ZoteroBegin', encodeNumber(PROTOCOL_VERSION), { probe: true });
+		let reader = doc._call('ZoteroBegin',
+			encodeNumber(PROTOCOL_VERSION) + (readOnly ? encodeNumber(1) : ''), { probe: true });
 		if (!reader) {
 			env.Zotero.debug('ZoteroMacWordIntegration: Template macros not available. Using Scripting Bridge.', 2);
 			return null;

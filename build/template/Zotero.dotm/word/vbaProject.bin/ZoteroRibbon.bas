@@ -38,6 +38,9 @@ End Sub
 Sub ZoteroRibbonAddEditBibliography(button As IRibbonControl)
     Call ZoteroAddEditBibliography
 End Sub
+Sub ZoteroRibbonOpenCitedItems(button As IRibbonControl)
+    Call ZoteroOpenCitedItems
+End Sub
 
 Sub ZoteroRibbonSetDocPrefs(button As IRibbonControl)
     Call ZoteroSetDocPrefs

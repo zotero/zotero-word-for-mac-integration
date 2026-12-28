@@ -264,11 +264,11 @@ Installer.prototype = {
 // Word 16.0 and higher
 var Application16 = function() {};
 Application16.prototype = {
-	getDocument: async function(path) {
+	getDocument: async function(path, { readOnly = false } = {}) {
 		await init();
 		await checkM1OSAndShowWarning();
 		await promptForAutomationPermission();
-		let docId = await Messaging.sendMessage('getDocument', [16, path]);
+		let docId = await Messaging.sendMessage('getDocument', [16, path, readOnly]);
 		await fn.preventAppNap();
 		return new Document(docId);
 	},

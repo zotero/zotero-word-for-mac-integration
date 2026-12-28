@@ -210,7 +210,10 @@ Private Function ZoteroBegin() As String
         Set sDoc = callDoc
         Set sWindow = sDoc.ActiveWindow
         Set sPane = sWindow.ActivePane
-        ReadSettings
+        Dim readOnly As Boolean
+        If callPos <= Len(callArgs) Then readOnly = ScanNumber(callArgs, callPos) <> 0
+        ' Settings that aren't read here aren't changed or restored later
+        If Not readOnly Then ReadSettings
         If restoreTrackRevisions Then sDoc.TrackRevisions = False
         If restoreFieldCodes Then sWindow.View.ShowFieldCodes = False
         If restoreFullScreen Then sWindow.View.FullScreen = False

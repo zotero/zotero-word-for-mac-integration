@@ -424,7 +424,7 @@ function checkIfFreed(documentStatus) {
 }
 
 
-function getDocument(version, path) {
+function getDocument(version, path, readOnly) {
 	var cDoc = new document_t.ptr();
 	checkStatus(fn.openDocument(version, path, cDoc.address()));
 	let doc;
@@ -432,7 +432,7 @@ function getDocument(version, path) {
 		doc = MacroDocument.open({
 			fn, ctypes, checkStatus, randomString, docs, Zotero,
 			openSBDocument: getSBDocument
-		}, cDoc);
+		}, cDoc, readOnly);
 		if (!doc) {
 			doc = getSBDocument(cDoc);
 		}

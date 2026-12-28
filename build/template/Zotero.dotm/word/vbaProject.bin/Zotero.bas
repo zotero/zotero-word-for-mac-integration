@@ -44,6 +44,9 @@ End Sub
 Sub ZoteroAddEditBibliography()
 CallZotero ("addEditBibliography")
 End Sub
+Sub ZoteroOpenCitedItems()
+CallZotero ("openCitedItems")
+End Sub
 
 Sub ZoteroSetDocPrefs()
 CallZotero ("setDocPrefs")

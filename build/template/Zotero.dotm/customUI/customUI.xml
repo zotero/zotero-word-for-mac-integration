@@ -6,6 +6,7 @@
         <group id="ZoteroGroup" image="zoteroz16" label="Zotero">
           <button id="InsertZoteroCitationButton" label="Add/Edit Citation" size="large" image="addEditZoteroCitation" onAction="ZoteroRibbon.ZoteroRibbonAddEditCitation" supertip="Insert a new citation, or edit the citation at the current cursor position" keytip="C"/>
           <button id="InsertZoteroBibliographyButton" label="Add/Edit Bibliography" size="large" image="addEditZoteroBibliography" onAction="ZoteroRibbon.ZoteroRibbonAddEditBibliography" supertip="Insert a new bibliography, or edit the existing bibliography, at the current cursor position" keytip="B"/>
+          <button id="OpenZoteroCitedItemsButton" label="Open Cited Items" size="large" image="openZoteroCitedItems" onAction="ZoteroRibbon.ZoteroRibbonOpenCitedItems" supertip="Open the attachments of the items in the citation at the current cursor position" keytip="O"/>
           <separator id="ZoteroSeparator1"/>
           <button id="InsertZoteroAnnotationButton" label="Add Annotation" size="large" image="addZoteroAnnotation" onAction="ZoteroRibbon.ZoteroRibbonAddAnnotation" supertip="Insert an annotation at the current cursor position" keytip="A"/>
           <button id="InsertZoteroNoteButton" label="Add Note" size="large" image="addZoteroNote" onAction="ZoteroRibbon.ZoteroRibbonAddNote" supertip="Insert a new note at the current cursor position" keytip="N"/>
